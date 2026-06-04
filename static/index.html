@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ДоброСерце — Благодійна платформа</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800&family=Geologica:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showPage('home')">
+    <span class="logo-icon">🤝</span>Добро<span>Серце</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-tab active" onclick="showPage('home')">Головна</button>
+    <button class="nav-tab" onclick="showPage('events')">Заходи</button>
+    <button class="nav-tab" onclick="showPage('map')">Карта</button>
+    <button class="nav-tab" onclick="showPage('leaderboard')">Рейтинг</button>
+    <div class="nav-divider"></div>
+    <div id="auth-buttons" style="display:flex;gap:6px">
+      <button class="nav-btn" onclick="openModal('login-modal')">Увійти</button>
+      <button class="nav-btn primary" onclick="openModal('register-modal')">Реєстрація</button>
+    </div>
+    <div id="user-info">
+      <div class="user-avatar" id="user-avatar" onclick="showPage('profile')" title="Мій профіль">?</div>
+      <button class="nav-btn" id="admin-btn" style="display:none" onclick="showPage('admin')">Адмін</button>
+      <button class="nav-btn" onclick="logout()">Вийти</button>
+    </div>
+  </div>
+</nav>
+
+
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div>
+      <div class="hero-badge"><div class="badge-dot"></div> Платформа активна</div>
+      <h1 class="hero-title">Разом ми<br>творимо <span class="hl">добро</span><br>для України</h1>
+      <p class="hero-desc">Прозора платформа для організації благодійних заходів. Кожна гривня прозора, кожен внесок — важливий.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" onclick="showPage('events')">🔍 Переглянути заходи</button>
+        <button class="btn btn-outline" id="join-btn" onclick="openModal('register-modal')">Приєднатись</button>
+      </div>
+    </div>
+    <div class="stats-grid" id="hero-stats">
+      <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-value" id="s-events">—</div><div class="stat-label">Заходів</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value" id="s-active">—</div><div class="stat-label">Активних</div></div>
+      <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-value" id="s-raised">—</div><div class="stat-label">Зібрано ₴</div></div>
+      <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value" id="s-donors">—</div><div class="stat-label">Донорів</div></div>
+    </div>
+  </section>
+
+  <main>
+    <div class="section-header">
+      <h2 class="section-title">Актуальні заходи</h2>
+      <button class="btn btn-outline btn-sm" onclick="showPage('events')">Всі заходи →</button>
+    </div>
+    <div class="events-grid" id="home-events-grid">
+      <div class="empty-state"><div class="icon">⏳</div><p>Завантаження...</p></div>
+    </div>
+
+
+    <div class="section-header" style="margin-top:40px">
+      <h2 class="section-title">🏆 Топ донорів</h2>
+      <button class="btn btn-outline btn-sm" onclick="showPage('leaderboard')">Повний рейтинг →</button>
+    </div>
+    <div id="home-leaderboard" class="leaderboard-list" style="max-width:600px"></div>
+  </main>
+</div>
+
+
+<div id="page-events" class="page">
+  <main style="padding-top:40px">
+    <div class="section-header">
+      <h2 class="section-title">Благодійні заходи</h2>
+      <span id="events-count" style="color:var(--muted);font-size:0.85rem"></span>
+    </div>
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Пошук заходів..." oninput="searchEvents()">
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterEvents(this,'')">Всі</button>
+        <button class="filter-btn" onclick="filterEvents(this,'діти')">👶 Діти</button>
+        <button class="filter-btn" onclick="filterEvents(this,'медицина')">🏥 Медицина</button>
+        <button class="filter-btn" onclick="filterEvents(this,'освіта')">📚 Освіта</button>
+        <button class="filter-btn" onclick="filterEvents(this,'армія')">🛡️ Армія</button>
+        <button class="filter-btn" onclick="filterEvents(this,'гуманітарна')">🤝 Гуманітарна</button>
+        <button class="filter-btn" onclick="filterEvents(this,'інше')">Інше</button>
+      </div>
+    </div>
+    <div class="tab-nav" style="max-width:360px;margin-bottom:20px">
+      <button class="tab-btn active" id="status-tab-active" onclick="setStatusFilter(this,'active')">🟢 Активні</button>
+      <button class="tab-btn" id="status-tab-finished" onclick="setStatusFilter(this,'finished')">🏁 Завершені</button>
+    </div>
+    <div class="events-grid" id="events-grid">
+      <div class="empty-state"><div class="icon">⏳</div><p>Завантаження...</p></div>
+    </div>
+  </main>
+</div>
+
+
+<div id="page-map" class="page">
+  <main style="padding-top:40px">
+    <div class="section-header">
+      <h2 class="section-title">🗺️ Карта заходів</h2>
+    </div>
+    <div id="map-grid" class="map-grid"></div>
+  </main>
+</div>
+
+
+<div id="page-leaderboard" class="page">
+  <main style="padding-top:40px">
+    <div class="section-header">
+      <h2 class="section-title">🏆 Рейтинг донорів</h2>
+      <span style="color:var(--muted);font-size:0.85rem">Топ 10 найщедріших</span>
+    </div>
+    <div id="full-leaderboard" class="leaderboard-list" style="max-width:680px"></div>
+  </main>
+</div>
+
+
+<div id="page-profile" class="page">
+  <main style="padding-top:40px">
+    <div class="section-header">
+      <h2 class="section-title">Мій профіль</h2>
+    </div>
+    <div class="profile-layout">
+      <div>
+        <div class="profile-card">
+          <div class="profile-avatar-big" id="profile-avatar-big">?</div>
+          <div class="profile-name" id="profile-name">—</div>
+          <div class="profile-role" id="profile-role">Користувач</div>
+          <div style="font-size:0.8rem;color:var(--muted2);margin-bottom:8px" id="profile-email">—</div>
+          <div id="profile-bio" style="font-size:0.8rem;color:var(--muted);font-style:italic;margin-bottom:12px"></div>
+          <div class="profile-stats">
+            <div class="p-stat"><div class="p-stat-val" id="p-donated">₴0</div><div class="p-stat-lbl">Донатів</div></div>
+            <div class="p-stat"><div class="p-stat-val" id="p-events">0</div><div class="p-stat-lbl">Заходів</div></div>
+            <div class="p-stat"><div class="p-stat-val" id="p-donations-cnt">0</div><div class="p-stat-lbl">Платежів</div></div>
+            <div class="p-stat"><div class="p-stat-val" id="p-vol-cnt">0</div><div class="p-stat-lbl">Волонтер</div></div>
+          </div>
+          <button class="btn btn-outline btn-sm" style="width:100%;margin-top:16px" onclick="openModal('edit-profile-modal')">✏️ Редагувати</button>
+        </div>
+      </div>
+      <div>
+        <div class="info-card">
+          <div class="info-card-title">Мої донати</div>
+          <div id="my-donations-list">
+            <div class="empty-state" style="padding:20px"><p>Ще не було донатів</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<div id="page-admin" class="page">
+  <main style="padding-top:40px">
+    <div class="section-header">
+      <h2 class="section-title">⚙️ Панель адміністратора</h2>
+    </div>
+    <div class="admin-grid" id="admin-stats"></div>
+
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchAdminTab(this,'admin-tab-events')">Заходи</button>
+      <button class="tab-btn" onclick="switchAdminTab(this,'admin-tab-users')">Користувачі</button>
+    </div>
+
+    <div id="admin-tab-events" class="tab-content active">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Назва</th><th>Категорія</th><th>Зібрано / Мета</th><th>Статус</th><th>Дії</th></tr></thead>
+          <tbody id="admin-events-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="admin-tab-users" class="tab-content">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Ім'я</th><th>Email</th><th>Роль</th><th>Донатів</th><th>Дії</th></tr></thead>
+          <tbody id="admin-users-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<button class="fab" id="fab" onclick="openModal('create-event-modal')">
+  ＋ Створити захід
+</button>
+
+
+<div class="modal-overlay" id="login-modal" onclick="closeOnOverlay(event,'login-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Вхід в акаунт</div>
+      <button class="modal-close" onclick="closeModal('login-modal')">✕</button>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="you@example.com"></div>
+    <div class="form-group"><label>Пароль</label><input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()"></div>
+    <div class="form-error" id="login-error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="login()">Увійти</button>
+    <div class="form-switch">Немає акаунту? <a onclick="switchModal('login-modal','register-modal')">Зареєструватись</a></div>
+    <div class="form-switch" style="margin-top:6px;font-size:0.75rem;color:var(--muted)">Адмін: admin@charity.ua / admin123</div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="register-modal" onclick="closeOnOverlay(event,'register-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Реєстрація</div>
+      <button class="modal-close" onclick="closeModal('register-modal')">✕</button>
+    </div>
+    <div class="form-group"><label>Ім'я</label><input type="text" id="reg-name" placeholder="Іван Петренко"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Телефон</label><input type="tel" id="reg-phone" placeholder="+380..."></div>
+    </div>
+    <div class="form-group"><label>Пароль</label><input type="password" id="reg-pass" placeholder="мінімум 6 символів"></div>
+    <div class="form-group"><label>Про себе (необов'язково)</label><textarea id="reg-bio" placeholder="Коротко про себе..." rows="2"></textarea></div>
+    <div class="form-error" id="reg-error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="register()">Зареєструватись</button>
+    <div class="form-switch">Вже є акаунт? <a onclick="switchModal('register-modal','login-modal')">Увійти</a></div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="event-modal" onclick="closeOnOverlay(event,'event-modal')">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div>
+        <div style="margin-bottom:6px"><span id="em-category" class="badge badge-orange"></span>&nbsp;<span id="em-status" class="event-status"></span></div>
+        <div class="modal-title" id="em-title"></div>
+        <div class="event-detail-meta">
+          <span id="em-organizer"></span>
+          <span id="em-location"></span>
+          <span id="em-deadline"></span>
+          <span id="em-volunteers"></span>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal('event-modal')">✕</button>
+    </div>
+
+    <p id="em-desc" style="color:var(--muted2);line-height:1.75;margin-bottom:16px;font-size:0.9rem"></p>
+
+
+    <div id="em-cancel-banner" style="display:none;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:10px;padding:12px 16px;margin-bottom:16px">
+      <div style="font-size:0.78rem;color:var(--red);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">⛔ Захід скасовано</div>
+      <div id="em-cancel-reason" style="font-size:0.85rem;color:var(--muted2)"></div>
+    </div>
+
+    <div id="em-completed-banner" style="display:none;background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.2);border-radius:10px;padding:12px 16px;margin-bottom:16px">
+      <div style="font-size:0.85rem;color:var(--blue);font-weight:500">✅ Захід успішно завершено. Дякуємо всім, хто долучився!</div>
+    </div>
+
+
+    <div id="em-manage" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px">
+      <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">⚙️ Керування заходом</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-green btn-sm" id="em-btn-complete" onclick="manageStatus('completed')">✓ Завершити збір</button>
+        <button class="btn btn-danger btn-sm" id="em-btn-cancel" onclick="openCancelModal()">✕ Скасувати захід</button>
+        <button class="btn btn-outline btn-sm" id="em-btn-reactivate" onclick="manageStatus('active')" style="display:none">↩ Відновити (зробити активним)</button>
+      </div>
+    </div>
+
+    <div class="detail-progress-wrap">
+      <div class="detail-progress-numbers">
+        <div><div class="big" id="em-collected"></div><div style="font-size:0.75rem;color:var(--muted);margin-top:2px">Зібрано</div></div>
+        <div style="text-align:center"><div style="font-family:'Unbounded',sans-serif;font-size:1.1rem;color:var(--accent);font-weight:700" id="em-percent"></div><div style="font-size:0.75rem;color:var(--muted);margin-top:2px">Виконано</div></div>
+        <div style="text-align:right"><div style="font-size:1rem;font-weight:600" id="em-goal"></div><div style="font-size:0.75rem;color:var(--muted);margin-top:2px">Мета</div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="em-progress"></div></div>
+    </div>
+
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchEventTab(this,'etab-donate')">💛 Донат</button>
+      <button class="tab-btn" onclick="switchEventTab(this,'etab-volunteers')">🙋 Волонтери</button>
+      <button class="tab-btn" onclick="switchEventTab(this,'etab-donations')">📋 Всі донати</button>
+      <button class="tab-btn" onclick="switchEventTab(this,'etab-reports')">📊 Звіти</button>
+    </div>
+
+
+    <div id="etab-donate" class="tab-content active">
+      <div id="donate-section">
+        <div class="amount-pills" id="amount-pills">
+          <button class="amount-pill" onclick="setAmount(100)">₴100</button>
+          <button class="amount-pill" onclick="setAmount(500)">₴500</button>
+          <button class="amount-pill" onclick="setAmount(1000)">₴1 000</button>
+          <button class="amount-pill" onclick="setAmount(5000)">₴5 000</button>
+          <button class="amount-pill" onclick="setAmount(10000)">₴10 000</button>
+        </div>
+        <div class="form-group"><label>Сума (₴)</label><input type="number" id="donate-amount" placeholder="Введіть суму" min="1"></div>
+        <div class="form-group"><label>Повідомлення (необов'язково)</label><textarea id="donate-msg" placeholder="Слава Україні! Тримайтесь!" rows="2"></textarea></div>
+        <div class="form-check form-group"><input type="checkbox" id="donate-anon"><label for="donate-anon">Анонімний донат</label></div>
+        <div class="form-error" id="donate-error"></div>
+        <div class="form-success" id="donate-success"></div>
+        <button class="btn btn-primary" style="width:100%" onclick="donate()">💛 Задонатити</button>
+      </div>
+      <div id="donate-login-prompt" style="display:none;text-align:center;padding:20px;color:var(--muted2)">
+        <p style="margin-bottom:12px">Увійдіть, щоб зробити донат</p>
+        <button class="btn btn-primary btn-sm" onclick="closeModal('event-modal');openModal('login-modal')">Увійти</button>
+      </div>
+    </div>
+
+
+    <div id="etab-volunteers" class="tab-content">
+      <div id="volunteer-action" style="margin-bottom:16px"></div>
+      <div class="volunteers-list" id="volunteers-list"></div>
+    </div>
+
+
+    <div id="etab-donations" class="tab-content">
+      <div class="donations-list" id="donations-list"></div>
+    </div>
+
+
+    <div id="etab-reports" class="tab-content">
+      <div id="reports-list"></div>
+      <div id="add-report-btn-wrap" style="display:none;margin-top:12px">
+        <button class="btn btn-outline btn-sm" onclick="openModal('report-modal')">+ Додати звіт</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="create-event-modal" onclick="closeOnOverlay(event,'create-event-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Новий благодійний захід</div>
+      <button class="modal-close" onclick="closeModal('create-event-modal')">✕</button>
+    </div>
+    <div class="form-group"><label>Назва *</label><input type="text" id="ce-title" placeholder="Назва благодійного заходу"></div>
+    <div class="form-group"><label>Опис</label><textarea id="ce-desc" placeholder="Детальний опис заходу, мета, як будуть використані кошти..."></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Мета збору (₴)</label><input type="number" id="ce-goal" placeholder="50000" min="0"></div>
+      <div class="form-group">
+        <label>Категорія</label>
+        <select id="ce-category">
+          <option value="діти">👶 Діти</option>
+          <option value="медицина">🏥 Медицина</option>
+          <option value="освіта">📚 Освіта</option>
+          <option value="армія">🛡️ Армія</option>
+          <option value="гуманітарна">🤝 Гуманітарна</option>
+          <option value="інше">Інше</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Місто / Регіон</label><input type="text" id="ce-location" placeholder="Харків"></div>
+      <div class="form-group"><label>Дедлайн</label><input type="date" id="ce-deadline"></div>
+    </div>
+    <div class="form-error" id="ce-error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="submitCreateEvent()">Створити захід</button>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="edit-profile-modal" onclick="closeOnOverlay(event,'edit-profile-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Редагувати профіль</div>
+      <button class="modal-close" onclick="closeModal('edit-profile-modal')">✕</button>
+    </div>
+    <div class="form-group"><label>Ім'я</label><input type="text" id="ep-name" placeholder="Ваше ім'я"></div>
+    <div class="form-group"><label>Телефон</label><input type="tel" id="ep-phone" placeholder="+380..."></div>
+    <div class="form-group"><label>Про себе</label><textarea id="ep-bio" placeholder="Коротко про себе..." rows="3"></textarea></div>
+    <div class="form-error" id="ep-error"></div>
+    <div class="form-success" id="ep-success"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="saveProfile()">Зберегти</button>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="volunteer-modal" onclick="closeOnOverlay(event,'volunteer-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Реєстрація волонтера</div>
+      <button class="modal-close" onclick="closeModal('volunteer-modal')">✕</button>
+    </div>
+    <p style="color:var(--muted2);font-size:0.875rem;margin-bottom:16px">Вкажіть ваші навички, щоб організатор знав, чим ви можете допомогти</p>
+    <div class="form-group"><label>Навички / Чим можете допомогти</label><textarea id="vol-skills" placeholder="Наприклад: водій, перекладач, медик, кухар..." rows="3"></textarea></div>
+    <div class="form-error" id="vol-error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="registerVolunteer()">Стати волонтером</button>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="report-modal" onclick="closeOnOverlay(event,'report-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Додати звіт про використання коштів</div>
+      <button class="modal-close" onclick="closeModal('report-modal')">✕</button>
+    </div>
+    <div class="form-group"><label>Заголовок звіту</label><input type="text" id="rep-title" placeholder="Перший звіт про витрати"></div>
+    <div class="form-group"><label>Зміст</label><textarea id="rep-content" placeholder="Детально опишіть, на що були витрачені кошти..." rows="4"></textarea></div>
+    <div class="form-group"><label>Витрачено (₴)</label><input type="number" id="rep-amount" placeholder="10000" min="0"></div>
+    <div class="form-error" id="rep-error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="submitReport()">Опублікувати звіт</button>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="cancel-modal" onclick="closeOnOverlay(event,'cancel-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Скасування заходу</div>
+      <button class="modal-close" onclick="closeModal('cancel-modal')">✕</button>
+    </div>
+    <p style="color:var(--muted2);font-size:0.875rem;margin-bottom:16px">Будь ласка, вкажіть причину скасування. Її побачать усі, хто слідкував за заходом. Донати після скасування прийматись не будуть.</p>
+    <div class="form-group"><label>Причина скасування *</label><textarea id="cancel-reason" placeholder="Наприклад: мету досягнуто іншим шляхом / організатор не може продовжувати збір..." rows="3"></textarea></div>
+    <div class="form-error" id="cancel-error"></div>
+    <button class="btn btn-danger" style="width:100%;margin-top:6px" onclick="confirmCancel()">Підтвердити скасування</button>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="payment-modal" onclick="closeOnOverlay(event,'payment-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">💳 Оплата донату</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:4px">Сума до сплати: <strong id="pay-amount" style="color:var(--green)"></strong></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('payment-modal')">✕</button>
+    </div>
+
+
+    <div id="card-preview" style="background:linear-gradient(135deg,#1a2030,#252d40);border:1px solid var(--border2);border-radius:14px;padding:18px;margin-bottom:20px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-30px;right:-20px;width:120px;height:120px;background:radial-gradient(circle,rgba(232,104,58,0.15),transparent 70%)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <div style="width:40px;height:28px;background:linear-gradient(135deg,#f0c060,#d4a030);border-radius:5px"></div>
+        <div id="card-brand" style="font-family:'Unbounded',sans-serif;font-size:0.85rem;color:var(--muted2);font-weight:600">CARD</div>
+      </div>
+      <div id="card-num-preview" style="font-family:monospace;font-size:1.15rem;letter-spacing:2px;color:var(--text);margin-bottom:16px">•••• •••• •••• ••••</div>
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted2)">
+        <div><div style="font-size:0.6rem;opacity:0.6;margin-bottom:2px">ВЛАСНИК</div><span id="card-name-preview">ІМ'Я ПРІЗВИЩЕ</span></div>
+        <div><div style="font-size:0.6rem;opacity:0.6;margin-bottom:2px">ДО</div><span id="card-exp-preview">ММ/РР</span></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Номер картки</label>
+      <input type="text" id="pay-card" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" oninput="formatCard(this)">
+    </div>
+    <div class="form-group">
+      <label>Ім'я власника</label>
+      <input type="text" id="pay-name" placeholder="IVAN PETRENKO" oninput="updateCardPreview()">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Термін дії</label>
+        <input type="text" id="pay-exp" placeholder="ММ/РР" maxlength="5" inputmode="numeric" oninput="formatExp(this)">
+      </div>
+      <div class="form-group">
+        <label>CVV</label>
+        <input type="password" id="pay-cvv" placeholder="•••" maxlength="3" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Адреса для рахунку</label>
+      <input type="text" id="pay-address" placeholder="м. Київ, вул. Хрещатик, 1">
+    </div>
+
+    <div class="form-error" id="pay-error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" id="pay-submit-btn" onclick="processPayment()">Сплатити <span id="pay-btn-amount"></span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
